@@ -16,7 +16,7 @@ if (isset($_POST['email']) && isset($_POST['password'])) {
         $email = mysqli_real_escape_string($conn, $_POST['email']);
         $password = mysqli_real_escape_string($conn, $_POST['password']);
 
-        $sql = "SELECT id, role, password_hash FROM users WHERE email=?";
+        $sql = "SELECT id, role, password_hash, school_id FROM users WHERE email=?";
         $stmt = mysqli_prepare($conn, $sql);
 
         if ($stmt) {
@@ -31,6 +31,7 @@ if (isset($_POST['email']) && isset($_POST['password'])) {
                 if ($row) {
                     if (password_verify($password, $row['password_hash'])) {
                         $_SESSION['uid'] = $row['id'];
+                        $_SESSION['school_id'] = isset($row['school_id']) ? (int) $row['school_id'] : 1;
                         $response['status'] = 'success';
                         $response['role'] = $row['role'];
                     } else {
