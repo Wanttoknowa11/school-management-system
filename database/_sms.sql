@@ -174,6 +174,7 @@ CREATE TABLE `exams` (
   `section` varchar(10) NOT NULL,
   `total_marks` varchar(10) NOT NULL,
   `passing_marks` varchar(10) NOT NULL,
+  `period` tinyint(2) NOT NULL DEFAULT 0,
   `timestamp` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

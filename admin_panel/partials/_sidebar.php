@@ -23,8 +23,10 @@
         <li><a href="syllabus.php"><i class='bx bx-file-blank'></i>Syllabus</a></li>
         <li><a href="notes.php"><i class='bx bx-note'></i>Notes</a></li>
         <li><a href="marks.php"><i class='bx bx-paste'></i>Marks</a></li>
+        <li><a href="report-card.php"><i class='bx bx-file'></i>Report Card</a></li>
         <li><a href="buses.php"><i class='bx bxs-bus'></i>Bus Service</a></li>
         <li><a href="settings.php"><i class='bx bx-cog'></i>Settings</a></li>
+        <li><a href="school-profile.php"><i class='bx bx-building-house'></i>School Profile</a></li>
     </ul>
     <ul class="side-menu">
         <li>

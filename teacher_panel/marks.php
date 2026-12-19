@@ -73,6 +73,20 @@
                             </div>
                         </div>
 
+                        <div class="mb-3">
+                            <label for="period" class="form-label">Period</label>
+                            <select class="form-select" id="exam-period" name="period" required>
+                                <option value="1">1st Period</option>
+                                <option value="2">2nd Period</option>
+                                <option value="3">3rd Period</option>
+                                <option value="4">4th Period</option>
+                                <option value="5">5th Period</option>
+                                <option value="6">6th Period</option>
+                                <option value="7">First Semester Exam</option>
+                                <option value="8">Second Semester Exam</option>
+                            </select>
+                        </div>
+
 
 
 

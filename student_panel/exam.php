@@ -160,6 +160,7 @@ $id = $_SESSION['uid'];
         <div class="exam timetable">
             <h2>Exam Result </h2>
             <h2><?php echo "<a href='progress.php'>Progress Report</a>"; ?></h2>
+            <h2><?php echo "<a href='report-card.php'>Report Card</a>"; ?></h2>
 
 
             <table class="allResultTable" id="allResultList">

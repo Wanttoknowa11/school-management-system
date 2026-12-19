@@ -43,6 +43,7 @@
      
     </script>
 
+    <script src="../assets/mobile-nav.js"></script>
    
 </body>
 

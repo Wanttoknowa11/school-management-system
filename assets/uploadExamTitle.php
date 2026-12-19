@@ -1,5 +1,8 @@
 <?php
 include("config.php");
+include("reportCard.php");
+
+rc_ensure_schema($conn);
 
 $response = array();
 
@@ -15,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         isset($data['subject']) &&
         isset($data['section'])
     ) {
-        $query = "INSERT INTO `exams` (`s_no`, `exam_id`, `exam_title`, `subject`, `class`, `section`, `total_marks`, `passing_marks`, `timestamp`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP());";
+        $query = "INSERT INTO `exams` (`s_no`, `exam_id`, `exam_title`, `subject`, `class`, `section`, `total_marks`, `passing_marks`, `period`, `timestamp`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP());";
 
         $examId = "E" . time() . uniqid();
 
@@ -27,9 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         $section = $data['section'] . "";
         $total = $data['total'] . "";
         $passing = $data['passing'] . "";
+        $period = isset($data['period']) ? (int)$data['period'] : 0;
 
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "sssssss", $examId, $title, $subject, $class,$section,  $total, $passing);
+            mysqli_stmt_bind_param($stmt, "sssssssi", $examId, $title, $subject, $class, $section, $total, $passing, $period);
 
             if (mysqli_stmt_execute($stmt)) {
                 $response['status'] = 'success';

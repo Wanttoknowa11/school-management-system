@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="css/date-picker.css" />
     <link rel="stylesheet" href="css/date-picker.css">
+    <link rel="stylesheet" href="../assets/mobile-nav.css">
    
 </head>
 <?php 
