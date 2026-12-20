@@ -40,7 +40,7 @@
 
 
   <script src="https://kit.fontawesome.com/a81368914c.js"></script>
-  <script src="js/bootstrap.bundle.js"></script>
+  <script src="js/bootstrap.bundle.js?v=5.3.3"></script>
   <script src="./shared/app.js"></script>
 </body>
 

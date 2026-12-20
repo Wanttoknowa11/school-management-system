@@ -1,4 +1,3 @@
-
 <?php include("../assets/noSessionRedirect.php"); ?>
 <?php include("./verifyRoleRedirect.php"); ?>
 
@@ -13,7 +12,7 @@
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     
 
-    <link rel="stylesheet" href="css/bootstrap.css">
+    <link rel="stylesheet" href="css/bootstrap.css?v=5.3.3">
     <link rel="stylesheet" href="style.css">
     <title>School Management</title>
     <link rel="icon" type="image/x-icon" href="images/1.png">
