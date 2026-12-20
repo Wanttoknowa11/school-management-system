@@ -133,9 +133,12 @@
                                         <option value="ukg">ukg</option> -->
                                         <?php
                                             $id = $_SESSION['uid'];
-                                            $query = "SELECT * FROM teachers where id = '$id'";
-                                            $result = mysqli_query($conn,$query);
+                                            $stmt = mysqli_prepare($conn, "SELECT * FROM teachers WHERE id = ? LIMIT 1");
+                                            mysqli_stmt_bind_param($stmt, "s", $id);
+                                            mysqli_stmt_execute($stmt);
+                                            $result = mysqli_stmt_get_result($stmt);
                                             $row = mysqli_fetch_assoc($result);
+                                            $row = array_map('b44_e', $row);
                                             if($row["class"]=="12s"){
                                                 echo '<option selected value="'.$row["class"].'">Class 12 Science</option>';
                                             }

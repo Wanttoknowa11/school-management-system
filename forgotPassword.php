@@ -1,150 +1,212 @@
 <?php
+/**
+ * Password reset: request an OTP by email, verify it, then set a new password.
+ *
+ * The reset state lives in the session and is bound to the requested address:
+ * a password can only be changed after the OTP mailed to that same address was
+ * verified, within 10 minutes and 5 attempts. SMTP credentials come from the
+ * environment (B44_SMTP_*), never from this file.
+ */
 error_reporting(0);
-  session_start();
 
-    use PHPMailer\PHPMailer\PHPMailer;
-    use PHPMailer\PHPMailer\Exception;
+require_once __DIR__ . '/assets/security.php';
+b44_start_session();
 
-    include('assets/config.php');
-    $response = array();
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
 
+require_once __DIR__ . '/assets/config.php';
 
-    $response['status'] = '';
-    $response['message'] = '';
+const B44_OTP_TTL = 600;      // seconds an OTP stays valid
+const B44_OTP_MAX_ATTEMPTS = 5;
+const B44_OTP_RESEND_SECONDS = 60;
 
-    if(isset($_POST['otp']) && isset($_POST['email'])){
+$response = ['status' => '', 'message' => ''];
 
-        $email = mysqli_real_escape_string($conn, $_POST['email']);
-        $otp = mysqli_real_escape_string($conn, $_POST['otp']) . '';
+/** Reset state for this session, or null when there is none. */
+function b44_reset_state(): ?array
+{
+    if (!isset($_SESSION['reset']) || !is_array($_SESSION['reset'])) {
+        return null;
+    }
+    $state = $_SESSION['reset'];
+    if (!isset($state['expires']) || (int) $state['expires'] < time()) {
+        unset($_SESSION['reset']);
+        return null;
+    }
+    return $state;
+}
 
-        $generatedOtp = $_SESSION['otp'];
+function b44_clear_reset(): void
+{
+    unset($_SESSION['reset']);
+}
 
-        if($otp == $generatedOtp){
-            $response['status'] = 'success';
-            $response['message'] = 'otp matched';
-            unset($_SESSION['otp']);
-        }else{
-            $response['status'] = 'ERROR';
-            $response['message'] = 'Invalid OTP! ';
-        }
-        
+if (isset($_POST['otp'], $_POST['email'])) {
+    // Step 2: verify the mailed code.
+    $email = (string) $_POST['email'];
+    $otp = trim((string) $_POST['otp']);
+    $state = b44_reset_state();
 
-    }else if(isset($_POST['password']) && isset($_POST['email'])){
+    if ($state === null || !hash_equals((string) $state['email'], $email)) {
+        $response['status'] = 'ERROR';
+        $response['message'] = 'Your code expired. Please request a new one.';
+    } elseif ((int) $state['attempts'] >= B44_OTP_MAX_ATTEMPTS) {
+        b44_clear_reset();
+        $response['status'] = 'ERROR';
+        $response['message'] = 'Too many attempts. Please request a new code.';
+    } elseif (!hash_equals((string) $state['otp_hash'], hash('sha256', $otp))) {
+        $_SESSION['reset']['attempts'] = (int) $state['attempts'] + 1;
+        $response['status'] = 'ERROR';
+        $response['message'] = 'Invalid OTP!';
+    } else {
+        $_SESSION['reset']['verified'] = true;
+        $_SESSION['reset']['attempts'] = 0;
+        $response['status'] = 'success';
+        $response['message'] = 'otp matched';
+    }
+} elseif (isset($_POST['password'], $_POST['email'])) {
+    // Step 3: set the new password, only after the OTP was verified.
+    $email = (string) $_POST['email'];
+    $password = (string) $_POST['password'];
+    $state = b44_reset_state();
 
-        $email = mysqli_real_escape_string($conn, $_POST['email']);
-        $password = mysqli_real_escape_string($conn, $_POST['password']);
-
+    if ($state === null || empty($state['verified']) || !hash_equals((string) $state['email'], $email)) {
+        $response['status'] = 'ERROR';
+        $response['message'] = 'Verify your email code before changing the password.';
+    } elseif (strlen($password) < 8) {
+        $response['status'] = 'ERROR';
+        $response['message'] = 'Use a password with at least 8 characters.';
+    } else {
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
-        $sql = "UPDATE `users` SET `password_hash` = ? WHERE `users`.`email` = ?;";
-        $stmt2 = mysqli_prepare($conn, $sql);
-        mysqli_stmt_bind_param($stmt2, "ss",$passwordHash, $email);
+        $stmt = mysqli_prepare($conn, 'UPDATE `users` SET `password_hash` = ? WHERE `email` = ?');
+        $updated = false;
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, 'ss', $passwordHash, $email);
+            mysqli_stmt_execute($stmt);
+            $updated = mysqli_stmt_affected_rows($stmt) > 0;
+            mysqli_stmt_close($stmt);
+        }
 
-        $sql2 = "SELECT `id` FROM `users` WHERE `users`.`email`=?;";
-        $stmt3 = mysqli_prepare($conn, $sql2);
-        mysqli_stmt_bind_param($stmt3, "s", $email);
-        mysqli_stmt_execute($stmt3);
-        $result = mysqli_stmt_get_result($stmt3);
-
-
-        if(mysqli_stmt_execute($stmt2) && mysqli_num_rows($result) > 0){
-
-            $row = mysqli_fetch_assoc($result);
-            $_SESSION['uid'] = $row['id'];
+        if ($updated) {
+            b44_clear_reset();
+            session_regenerate_id(true);
             $response['status'] = 'update_success';
             $response['message'] = 'Password successfully updated';
-        }else{
-            $response['status'] = 'Error';
+        } else {
+            $response['status'] = 'ERROR';
             $response['message'] = 'Unable to update password...!';
         }
-
-        mysqli_stmt_close($stmt2);
     }
-    else if(isset($_POST['email'])){
+} elseif (isset($_POST['email'])) {
+    // Step 1: mail a fresh code.
+    $email = trim((string) $_POST['email']);
 
-        $email = mysqli_real_escape_string($conn, $_POST['email']);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !b44_domain_exists($email)) {
+        $response['status'] = 'ERROR';
+        $response['message'] = 'Invalid email!';
+    } else {
+        $lastSent = isset($_SESSION['reset']['sent_at']) ? (int) $_SESSION['reset']['sent_at'] : 0;
+        $sameEmail = isset($_SESSION['reset']['email']) && $_SESSION['reset']['email'] === $email;
 
-        function domain_exists($email, $record = 'MX'){
-            list($user, $domain) = explode('@', $email);
-            return checkdnsrr($domain, $record);
-        }
+        if ($sameEmail && (time() - $lastSent) < B44_OTP_RESEND_SECONDS) {
+            $response['status'] = 'ERROR';
+            $response['message'] = 'Please wait a minute before requesting another code.';
+        } else {
+            $stmt = mysqli_prepare($conn, 'SELECT `id` FROM `users` WHERE `email` = ? LIMIT 1');
+            $exists = false;
+            if ($stmt) {
+                mysqli_stmt_bind_param($stmt, 's', $email);
+                mysqli_stmt_execute($stmt);
+                $result = mysqli_stmt_get_result($stmt);
+                $exists = $result && mysqli_num_rows($result) > 0;
+                mysqli_stmt_close($stmt);
+            }
 
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) && domain_exists($email)) {  
+            if (!$exists) {
+                $response['status'] = 'ERROR';
+                $response['message'] = 'Email not found!';
+            } else {
+                $otp = (string) random_int(100000, 999999);
+                $_SESSION['reset'] = [
+                    'email' => $email,
+                    'otp_hash' => hash('sha256', $otp),
+                    'expires' => time() + B44_OTP_TTL,
+                    'attempts' => 0,
+                    'verified' => false,
+                    'sent_at' => time(),
+                ];
 
-            $query = "SELECT * FROM `users` WHERE `email`=?;";
-            $stmt = mysqli_prepare($conn, $query);
-            mysqli_stmt_bind_param($stmt, "s", $email);
-            mysqli_stmt_execute($stmt);
-            $result = mysqli_stmt_get_result($stmt);
-
-            if(mysqli_num_rows($result) > 0){
-                $response['status'] = 'success';
-
-                $OTP = generateOTP();
-                $mail = getEmailObject($email, $OTP);
-
-                try {
-                    $mail->send();
+                $sent = b44_send_otp_email($email, $otp);
+                if ($sent === true) {
                     $response['status'] = 'success';
-                    $response['email'] = $email . '';
-                    $_SESSION['otp'] = $OTP . "";
-                } catch (Exception $e) {
+                    $response['email'] = $email;
+                } else {
+                    b44_clear_reset();
                     $response['status'] = 'ERROR';
                     $response['message'] = 'Something went wrong!';
                 }
-
-              
-            }else{
-                $response['status'] = 'ERROR';
-                $response['message'] = 'Email not found!';
             }
-            mysqli_stmt_close($stmt);
-          } else {
-            $response['status'] = 'ERROR';
-            $response['message'] = 'Invalid email!';
-          }
-    }else{
-        $response['status'] = 'ERROR';
-        $response['message'] = 'Somehing went wrong!';
+        }
+    }
+} else {
+    $response['status'] = 'ERROR';
+    $response['message'] = 'Something went wrong!';
+}
+
+echo json_encode($response);
+
+function b44_domain_exists(string $email): bool
+{
+    $parts = explode('@', $email);
+    if (count($parts) !== 2 || $parts[1] === '') {
+        return false;
+    }
+    return checkdnsrr($parts[1], 'MX');
+}
+
+/**
+ * Send the OTP with the SMTP account configured in the environment.
+ * Returns true when the mail was accepted, or a string explaining why not.
+ */
+function b44_send_otp_email(string $receiver, string $otp)
+{
+    $host = (string) getenv('B44_SMTP_HOST');
+    $user = (string) getenv('B44_SMTP_USERNAME');
+    $pass = (string) getenv('B44_SMTP_PASSWORD');
+    $from = (string) getenv('B44_SMTP_FROM');
+
+    if ($host === '' || $user === '' || $pass === '') {
+        error_log('[base44] password reset email not sent: B44_SMTP_* is not configured');
+        return 'SMTP is not configured';
     }
 
-    echo json_encode($response);
+    require_once __DIR__ . '/phpmailer/src/Exception.php';
+    require_once __DIR__ . '/phpmailer/src/PHPMailer.php';
+    require_once __DIR__ . '/phpmailer/src/SMTP.php';
 
-function generateOTP(){
-    return rand(100000, 999999);
-}
+    $port = (int) (getenv('B44_SMTP_PORT') ?: 587);
+    $secure = strtolower((string) (getenv('B44_SMTP_SECURE') ?: 'tls'));
 
-function getEmailObject($reciever, $otp){
-    
-    require 'phpmailer/src/Exception.php';
-    require 'phpmailer/src/PHPMailer.php';
-    require 'phpmailer/src/SMTP.php';
-    
-    
-    $title = 'OTP Verification email';
-    $message = '<h3>OTP Verification email</h3><p>Your one time password is <b>'.$otp.'</b>. Stay connected with Us.</p><p>This email is computer generated so please do not reply this email.</p>';
-    
     $mail = new PHPMailer(true);
-    
-    $mail->isSMTP();
-    $mail->Host = 'smtp.gmail.com';
-    $mail->SMTPAuth = true;
-    $mail->Username = 'erp.schoolmanagementsystem@gmail.com';
-    $mail->Password = 'whqbysomdhdjthvr'; 
-    $mail->SMTPSecure = 'tls';  
-    $mail->Port = 587;
-    
-    $mail->setFrom('erp.schoolmanagementsystem@gmail.com');
-    $mail->addAddress(''.$reciever);
-  
-    $mail->isHTML(true);
-    
-    $mail->Subject = $title;
-    $mail->Body = $message;
-
-    return $mail;
+    try {
+        $mail->isSMTP();
+        $mail->Host = $host;
+        $mail->SMTPAuth = true;
+        $mail->Username = $user;
+        $mail->Password = $pass;
+        $mail->SMTPSecure = $secure === 'ssl' ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = $port;
+        $mail->setFrom($from !== '' ? $from : $user);
+        $mail->addAddress($receiver);
+        $mail->isHTML(true);
+        $mail->Subject = 'OTP Verification email';
+        $mail->Body = '<h3>OTP Verification email</h3><p>Your one time password is <b>' . htmlspecialchars($otp, ENT_QUOTES, 'UTF-8') . '</b>. It expires in 10 minutes.</p><p>This email is computer generated so please do not reply this email.</p>';
+        $mail->send();
+        return true;
+    } catch (Exception $e) {
+        error_log('[base44] password reset email failed: ' . $mail->ErrorInfo);
+        return 'send failed';
+    }
 }
-?>
-
-
-

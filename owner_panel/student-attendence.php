@@ -1,3 +1,7 @@
+<?php
+include(__DIR__ . '/../assets/noSessionRedirect.php');
+include(__DIR__ . '/fetch-data/verfyRoleRedirect.php');
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -97,8 +101,8 @@
 </nav>
     </div>
     <?php
-    $id=$_GET['id'];
-    echo "<script>var id='{$id}';</script>";
+    $id = isset($_GET['id']) ? (string) $_GET['id'] : '';
+    echo "<script>var id=" . json_encode($id) . ";</script>";
 ?>
     <div class="attendence" id="val">
     <div id="piechart"></div>

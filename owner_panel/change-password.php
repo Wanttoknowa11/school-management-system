@@ -128,7 +128,10 @@ background: linear-gradient(to right, rgba(132, 250, 176, 1), rgba(143, 211, 244
              $password=$_POST['current'];
              $newpassword=$_POST['new'];
              $confirmnewpassword=$_POST['repeat'];
-            $result = mysqli_query($conn,"SELECT password_hash FROM users WHERE id='$id'");
+            $stmt = mysqli_prepare($conn, "SELECT password_hash FROM users WHERE id = ? LIMIT 1");
+            mysqli_stmt_bind_param($stmt, "s", $id);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
             if($result->num_rows > 0){
                 $row = $result->fetch_assoc();
 
@@ -137,7 +140,9 @@ background: linear-gradient(to right, rgba(132, 250, 176, 1), rgba(143, 211, 244
                     if(password_verify($password, $pass)){
                     if($newpassword == $confirmnewpassword){
                           $newpasswordhash=password_hash($newpassword, PASSWORD_DEFAULT);
-                        if(mysqli_query($conn,"UPDATE users SET password_hash='$newpasswordhash' where id='$id'")){
+                        $updateStmt = mysqli_prepare($conn, "UPDATE users SET password_hash = ? WHERE id = ?");
+                        mysqli_stmt_bind_param($updateStmt, "ss", $newpasswordhash, $id);
+                        if(mysqli_stmt_execute($updateStmt)){
                                 echo "<script>alert('Password Updated')</script>";
                         }else{
                             echo "<script>alert('unable to update')</script>";

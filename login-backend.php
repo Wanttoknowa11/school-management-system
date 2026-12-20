@@ -1,6 +1,7 @@
 <?php
 error_reporting(0);
-session_start();
+require_once __DIR__ . '/assets/security.php';
+b44_start_session();
 $response = array();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -13,8 +14,8 @@ if (isset($_POST['email']) && isset($_POST['password'])) {
     include("assets/config.php");
 
     if ($conn) {
-        $email = mysqli_real_escape_string($conn, $_POST['email']);
-        $password = mysqli_real_escape_string($conn, $_POST['password']);
+        $email = (string) $_POST['email'];
+        $password = (string) $_POST['password'];
 
         $sql = "SELECT id, role, password_hash, school_id FROM users WHERE email=?";
         $stmt = mysqli_prepare($conn, $sql);
@@ -30,7 +31,10 @@ if (isset($_POST['email']) && isset($_POST['password'])) {
 
                 if ($row) {
                     if (password_verify($password, $row['password_hash'])) {
+                        // New session id on sign-in prevents session fixation.
+                        session_regenerate_id(true);
                         $_SESSION['uid'] = $row['id'];
+                        $_SESSION['role'] = $row['role'];
                         $_SESSION['school_id'] = isset($row['school_id']) ? (int) $row['school_id'] : 1;
                         $response['status'] = 'success';
                         $response['role'] = $row['role'];

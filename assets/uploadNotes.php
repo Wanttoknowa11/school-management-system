@@ -1,5 +1,7 @@
 <?php
-    session_start();
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
     include("config.php");
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $response = "";
@@ -21,12 +23,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     ) {
 
 
-        $filename = $_FILES["file"]["name"];
         $tempname = $_FILES["file"]["tmp_name"];
 
-
-        $fileInfo = pathinfo($filename);
-        $fileExtension = strtolower($fileInfo['extension']);
+        $fileExtension = b44_upload_extension($_FILES["file"], ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'csv', 'zip', 'jpg', 'jpeg', 'png', 'gif']);
+        if ($fileExtension === null) {
+            echo "Invalid file type!";
+            exit();
+        }
 
         $newName = $senderId . time() . "." . $fileExtension;
 

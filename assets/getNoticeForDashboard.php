@@ -1,7 +1,9 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 
 include('config.php');
-session_start();
 $response = array();
 
 if (isset($_SESSION['uid'])) {
@@ -56,10 +58,10 @@ if (isset($_SESSION['uid'])) {
             $response["message"] .= '<tr>
             <td class="user">
                ' . $image . '
-                <p>' . $title . '</p>
+                <p>' . b44_e($title) . '</p>
             </td>
             <td>' . $formattedTime . '</td>
-            <td><span>' . $EdiorFullName . '</span></td>
+            <td><span>' . b44_e($EdiorFullName) . '</span></td>
         </tr>';
 
         }

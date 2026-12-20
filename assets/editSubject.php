@@ -1,4 +1,7 @@
-<?php 
+<?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+ 
 
 include("config.php");
 $response = ""; 

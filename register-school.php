@@ -7,7 +7,8 @@
  * connections the platform targets.
  */
 error_reporting(0);
-session_start();
+require_once __DIR__ . '/assets/security.php';
+b44_start_session();
 
 require_once __DIR__ . '/assets/config.php';
 
@@ -51,10 +52,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $email = mysqli_real_escape_string($conn, $form['email']);
-        $check = mysqli_query($conn, "SELECT `id` FROM `users` WHERE `email` = '$email' LIMIT 1");
-        if ($check && mysqli_num_rows($check) > 0) {
-            $errors[] = 'An account with this email already exists. Try signing in instead.';
+        $check = mysqli_prepare($conn, "SELECT `id` FROM `users` WHERE `email` = ? LIMIT 1");
+        if ($check) {
+            mysqli_stmt_bind_param($check, 's', $form['email']);
+            mysqli_stmt_execute($check);
+            $checkResult = mysqli_stmt_get_result($check);
+            if ($checkResult && mysqli_num_rows($checkResult) > 0) {
+                $errors[] = 'An account with this email already exists. Try signing in instead.';
+            }
+            mysqli_stmt_close($check);
         }
     }
 
@@ -67,9 +73,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $slug = $base;
         $suffix = 1;
         while (true) {
-            $safeSlug = mysqli_real_escape_string($conn, $slug);
-            $taken = mysqli_query($conn, "SELECT `s_no` FROM `schools` WHERE `slug` = '$safeSlug' LIMIT 1");
-            if (!$taken || mysqli_num_rows($taken) === 0) {
+            $takenStmt = mysqli_prepare($conn, "SELECT `s_no` FROM `schools` WHERE `slug` = ? LIMIT 1");
+            $isTaken = false;
+            if ($takenStmt) {
+                mysqli_stmt_bind_param($takenStmt, 's', $slug);
+                mysqli_stmt_execute($takenStmt);
+                $takenResult = mysqli_stmt_get_result($takenStmt);
+                $isTaken = $takenResult && mysqli_num_rows($takenResult) > 0;
+                mysqli_stmt_close($takenStmt);
+            }
+            if (!$isTaken) {
                 break;
             }
             $suffix++;
@@ -131,7 +144,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($schoolOk && $userOk && $adminOk) {
             mysqli_commit($conn);
+            session_regenerate_id(true);
             $_SESSION['uid'] = $userId;
+            $_SESSION['role'] = 'admin';
             $_SESSION['school_id'] = (int) $schoolNo;
             header('Location: admin_panel/dashboard.php');
             exit();

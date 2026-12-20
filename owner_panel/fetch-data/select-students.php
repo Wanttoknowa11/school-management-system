@@ -1,16 +1,21 @@
 <?php
+require_once __DIR__ . '/../../assets/security.php';
+b44_require_role('owner');
+
  include("../../assets/config.php");
-$class = $_POST['select'];
-if($class!=""){
-    $sql = "SELECT * FROM students WHERE class='" . $class . "'";
-}
-else{
-    $sql = "SELECT * FROM students";
+$class = isset($_POST['select']) ? (string) $_POST['select'] : '';
+if ($class !== "") {
+    $stmt = mysqli_prepare($conn, "SELECT * FROM students WHERE class = ?");
+    mysqli_stmt_bind_param($stmt, "s", $class);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+} else {
+    $result = mysqli_query($conn, "SELECT * FROM students");
 }
 
-$result = mysqli_query($conn, $sql);
 if (mysqli_num_rows($result) > 0) {
     while ($row = mysqli_fetch_assoc($result)) {
+        $row = array_map('b44_e', $row);
         echo "<tr>
               <th scope='row'>" . $row['s_no'] . "</th>
               <td>" . $row['fname'] . "  " . $row['lname'] . "</td>

@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include("config.php");
-session_start();
 error_reporting(1);
 $response = array();
 
@@ -26,7 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $filename = $_FILES["file"]["name"];
                 $tempname = $_FILES["file"]["tmp_name"];
                 $file_mime_type = mime_content_type($tempname);
-                $file_extension = pathinfo($filename, PATHINFO_EXTENSION);
+                $file_extension = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION));
+                if (!in_array($file_extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+                    $response['status'] = "Error0";
+                    $response['message'] = "Invalid file type. Only images are allowed.";
+                    echo json_encode($response);
+                    exit();
+                }
         
                 // Allowed MIME types
                 $allowed_mime_types = ['image/jpeg', 'image/jpg', 'image/png'];
@@ -108,7 +116,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                     $filename = $_FILES["file"]["name"];
                     $tempname = $_FILES["file"]["tmp_name"];
                     $file_mime_type = mime_content_type($tempname);
-                    $file_extension = pathinfo($filename, PATHINFO_EXTENSION);
+                    $file_extension = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION));
+                if (!in_array($file_extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+                    $response['status'] = "Error0";
+                    $response['message'] = "Invalid file type. Only images are allowed.";
+                    echo json_encode($response);
+                    exit();
+                }
             
                     // Allowed MIME types
                     $allowed_mime_types = ['image/jpeg', 'image/jpg', 'image/png'];
@@ -190,7 +204,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $filename = $_FILES["file"]["name"];
                 $tempname = $_FILES["file"]["tmp_name"];
                 $file_mime_type = mime_content_type($tempname);
-                $file_extension = pathinfo($filename, PATHINFO_EXTENSION);
+                $file_extension = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION));
+                if (!in_array($file_extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+                    $response['status'] = "Error0";
+                    $response['message'] = "Invalid file type. Only images are allowed.";
+                    echo json_encode($response);
+                    exit();
+                }
         
                 // Allowed MIME types
                 $allowed_mime_types = ['image/jpeg', 'image/jpg', 'image/png'];

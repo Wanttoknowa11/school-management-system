@@ -222,8 +222,8 @@ $id = $_SESSION['uid'];
                                 $status = $isFail ? "<td style='color:red;text-align:center;'>Fail</td>" : "<td style='color:green;text-align:center;'>Pass</td>";
 
                                 echo " <td>$formattedDate</td>
-                                        <td><a class='no-submit subjective-result-btn cursor-pointer' id='hit' onClick='handleShowAllSubjectMarks(`" . $row3['exam_id'] . "`)'>" . $row3['subject'] . "</a></td>
-                                        <td>" . $row3['exam_title'] . "</td>
+                                        <td><a class='no-submit subjective-result-btn cursor-pointer' id='hit' onClick='handleShowAllSubjectMarks(`" . b44_e($row3['exam_id']) . "`)'>" . b44_e($row3['subject']) . "</a></td>
+                                        <td>" . b44_e($row3['exam_title']) . "</td>
                                         <td style='text-align:center;'>$totalGainMarks</td>
                                         <td style='text-align:center;'>". ($subjectCount * $row3['total_marks']) ."</td>
                                         $status
@@ -241,8 +241,8 @@ $id = $_SESSION['uid'];
 
                                 echo "
                                     <td>$formattedDate</td> 
-                                    <td>" . $row3['subject'] . "</td>
-                                    <td>" . $row3['exam_title'] . "</td>
+                                    <td>" . b44_e($row3['subject']) . "</td>
+                                    <td>" . b44_e($row3['exam_title']) . "</td>
                                     <td style='text-align:center;'>$mark</td>
                                     <td style='text-align:center;'>" . $row3['total_marks'] . "</td>
                                     $status

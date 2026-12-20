@@ -1,7 +1,9 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 
 include("config.php");
-session_start();
 $response = array();
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $uid = $_SESSION['uid'];

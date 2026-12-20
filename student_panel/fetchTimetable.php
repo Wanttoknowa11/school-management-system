@@ -1,19 +1,25 @@
 <?php
+require_once __DIR__ . '/../assets/security.php';
+b44_require_role('student');
+
 include('../assets/config.php');
 $response = array();
-session_start();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $id = $_SESSION['uid'];
-    $sql = "SELECT `class`,`section` FROM `students` WHERE `id`='$id'";
-    $result = mysqli_query($conn, $sql);
+    $stmt = mysqli_prepare($conn, "SELECT `class`,`section` FROM `students` WHERE `id` = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "s", $id);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
     $row = $result->fetch_assoc();
 
     $class = $row['class'];
     $section = $row['section'];
 
-    $query = "SELECT * FROM `time_table` WHERE `class`='$class' AND `section`='$section'";
-    $result2 = mysqli_query($conn, $query);
+    $stmt = mysqli_prepare($conn, "SELECT * FROM `time_table` WHERE `class` = ? AND `section` = ?");
+    mysqli_stmt_bind_param($stmt, "ss", $class, $section);
+    mysqli_stmt_execute($stmt);
+    $result2 = mysqli_stmt_get_result($stmt);
 
     $daysOfWeek = array('mon', 'tue', 'wed', 'thu', 'fri', 'sat');
     $response['status'] = "success";

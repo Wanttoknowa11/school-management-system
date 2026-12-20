@@ -1,4 +1,7 @@
 <?php
+include(__DIR__ . '/../assets/noSessionRedirect.php');
+include(__DIR__ . '/verifyRoleRedirect.php');
+
 include('../assets/config.php');
 ?>
 
@@ -104,6 +107,7 @@ if (mysqli_num_rows($result) > 0) {
 
         if ($result && mysqli_num_rows($result) > 0) {
             while ($row = mysqli_fetch_assoc($result)) {
+                $row = array_map('b44_e', $row);
                 echo "
                 <div class='container shadow border-0' style='margin: 0; width: 100%; margin-bottom: 20px; border-left: 4px solid #54cb54 !important;'>
                 <a href='buslocation.php?bus_id={$row['bus_id']}' class='text-decoration-none text-dark'>

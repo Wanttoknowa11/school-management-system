@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include("config.php");
 $response = "";
 
@@ -48,13 +51,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         if (isset($_FILES["image"]) && $_FILES["image"]["error"] == 0) {
 
-            $filename = $_FILES["image"]["name"];
             $tempname = $_FILES["image"]["tmp_name"];
+            $fileExtension = b44_upload_extension($_FILES["image"], $allowedExtensions);
 
-            $fileInfo = pathinfo($filename);
-            $fileExtension = strtolower($fileInfo['extension']);
-
-            if (in_array($fileExtension, $allowedExtensions)) {
+            if ($fileExtension !== null) {
                 $newName = $uniqueId . time() . "." . $fileExtension;
 
                 $folder =  __DIR__ . DIRECTORY_SEPARATOR . ".." . DIRECTORY_SEPARATOR . "studentUploads" . DIRECTORY_SEPARATOR .  $newName;

@@ -176,7 +176,7 @@
                     $result = mysqli_query($conn, $query_sql);
                     $row = $result->fetch_assoc();
                     echo "<div class='profile-photo'>
-                        <img src='../studentUploads/" . $row['image'] . "'>
+                        <img src='../studentUploads/" . b44_e($row['image']) . "'>
                     </div>";
                     ?>
 
@@ -189,8 +189,8 @@
                         if ($result->num_rows > 0) {
                             while ($row = $result->fetch_assoc()) {
                                 echo "
-                            <p>Hey, <b>" . $row["fname"] . "</b> </p>
-                        <small class='text-muted'><b>ID&nbsp;:&nbsp;</b>" . $row["id"] . "</small>";
+                            <p>Hey, <b>" . b44_e($row["fname"]) . "</b> </p>
+                        <small class='text-muted'><b>ID&nbsp;:&nbsp;</b>" . b44_e($row["id"]) . "</small>";
                             }
                         }
                         ?>
@@ -203,16 +203,16 @@
                     $result = $conn->query($query);
                     if ($result->num_rows > 0) {
                         while ($row = $result->fetch_assoc()) {
-                            echo "<p><h5>Class : " . $row["class"] . "</h5></p>
-                    <p>Section " . $row["section"] . "</p>
+                            echo "<p><h5>Class : " . b44_e($row["class"]) . "</h5></p>
+                    <p>Section " . b44_e($row["section"]) . "</p>
                     <h5>DOB</h5>
-                    <p>" . $row["dob"] . "</p>
+                    <p>" . b44_e($row["dob"]) . "</p>
                     <h5>Contact</h5>
-                    <p>" . $row["phone"] . "</p>
+                    <p>" . b44_e($row["phone"]) . "</p>
                     <h5>Email</h5>
-                    <p>" . $row["email"] . "</p>
+                    <p>" . b44_e($row["email"]) . "</p>
                     <h5>Address</h5>
-                    <p>" . $row["address"] . "</p>";
+                    <p>" . b44_e($row["address"]) . "</p>";
                         }
                     }
 
@@ -243,16 +243,18 @@
                 $row = $result->fetch_assoc();
                 $class = $row['class'];
 
-                $sql2 = "SELECT * FROM syllabus WHERE class='$class'";
-                $result2 = mysqli_query($conn, $sql2);
+                $stmt2 = mysqli_prepare($conn, "SELECT * FROM syllabus WHERE class = ?");
+                mysqli_stmt_bind_param($stmt2, "s", $class);
+                mysqli_stmt_execute($stmt2);
+                $result2 = mysqli_stmt_get_result($stmt2);
                 if ($result2->num_rows > 0) {
                     while ($row2 = $result2->fetch_assoc()) {
                         echo "<div class='teacher'>
                     <div class='profile-photo'>
-                    <a href='../syllabusUploads/" . $row2['file'] . "'>
+                    <a href='../syllabusUploads/" . b44_e($row2['file']) . "'>
                     <img src='./images/profile-2.png' alt=''></div>
                     <div class='info'>
-                        <h3>" . $row2['subject'] . "</h3>
+                        <h3>" . b44_e($row2['subject']) . "</h3>
                         <small class='text-muted'>Download or View</small>
                         </a>
                     </div>
@@ -294,15 +296,17 @@ $result = mysqli_query($conn, $query_sql2);
 $row = $result->fetch_assoc();
 $class = $row['class'];
 
-$sql_query = "SELECT * FROM notice WHERE (role = 'student' AND class='$class') OR (role = 'all' OR role='') ORDER BY s_no DESC LIMIT 3";
-$result = mysqli_query($conn, $sql_query);
+$stmt = mysqli_prepare($conn, "SELECT * FROM notice WHERE (role = 'student' AND class = ?) OR (role = 'all' OR role = '') ORDER BY s_no DESC LIMIT 3");
+mysqli_stmt_bind_param($stmt, "s", $class);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
 if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
-        echo "<p> <b>" . $row['title'] . "</b> <br>" . $row['body'] . "<br></p>";
+        echo "<p> <b>" . b44_e($row['title']) . "</b> <br>" . b44_e($row['body']) . "<br></p>";
         if ($row['file'] != null) {
-            echo "<a href='../noticeUploads/" . $row['file'] . "'><img src='file.svg' height='30px' width='30px'><p style='color:red;'>View Notice</p></a>";
+            echo "<a href='../noticeUploads/" . b44_e($row['file']) . "'><img src='file.svg' height='30px' width='30px'><p style='color:red;'>View Notice</p></a>";
         }
-        echo "<small class='text-muted'><b>" . $row['timestamp'] . "</b></small><hr><br>";
+        echo "<small class='text-muted'><b>" . b44_e($row['timestamp']) . "</b></small><hr><br>";
     }
 }
 ?>
@@ -328,9 +332,11 @@ if ($result->num_rows > 0) {
 
                         $senderId = $row2['sender_id'];
                         $tableName = ($senderId >= 1000) ? 'admins' : 'teachers'; 
-                        $sql = "SELECT `fname`, `lname` FROM `$tableName` WHERE id = '$senderId' LIMIT 1";
-
-                        $result = mysqli_query($conn, $sql);
+                        // $tableName is limited to the two known tables above.
+                        $stmt = mysqli_prepare($conn, "SELECT `fname`, `lname` FROM `$tableName` WHERE id = ? LIMIT 1");
+                        mysqli_stmt_bind_param($stmt, "s", $senderId);
+                        mysqli_stmt_execute($stmt);
+                        $result = mysqli_stmt_get_result($stmt);
                         if ($result->num_rows > 0) {
                             $row = $result->fetch_assoc();
                             $sender = ucfirst(strtolower($row['fname'])) . " " . strtolower($row['lname']);
@@ -342,10 +348,10 @@ if ($result->num_rows > 0) {
                             <div class='info' style='width: 100%;'>
                                 <p class='text-muted para-text'>
                                 <i class='bx bxs-chat' ></i>
-                                " . $row2['msg'] . "</p>
+                                " . b44_e($row2['msg']) . "</p>
                                 <div class='flexbox' style='margin-top: 8px;'>
-                                    <small>" . $formattedDate . "</small>
-                                    <small style='margin-left: auto;'>" .  $sender . "</small>
+                                    <small>" . b44_e($formattedDate) . "</small>
+                                    <small style='margin-left: auto;'>" .  b44_e($sender) . "</small>
                                 </div>
                             </div>
                         </div>";

@@ -182,15 +182,20 @@ body::-webkit-scrollbar {
     <?php
         $id = $_SESSION['uid'];
 
-        $sql  = "SELECT * FROM students WHERE id='$id'";
-       $result2=mysqli_query($conn,$sql);
+        $stmt = mysqli_prepare($conn, "SELECT * FROM students WHERE id = ? LIMIT 1");
+        mysqli_stmt_bind_param($stmt, "s", $id);
+        mysqli_stmt_execute($stmt);
+        $result2 = mysqli_stmt_get_result($stmt);
        $row=$result2->fetch_assoc();
        $class = $row['class'];
 
-       $query="select * from notes where class='$class' order by s_no desc";
-       $result=mysqli_query($conn,$query);
+       $stmt = mysqli_prepare($conn, "SELECT * FROM notes WHERE class = ? ORDER BY s_no DESC");
+       mysqli_stmt_bind_param($stmt, "s", $class);
+       mysqli_stmt_execute($stmt);
+       $result = mysqli_stmt_get_result($stmt);
        if($result->num_rows>0){
         while($rows=$result->fetch_assoc()) {
+            $rows = array_map('b44_e', $rows);
 
 
             $dateDB = $rows['timestamp'];

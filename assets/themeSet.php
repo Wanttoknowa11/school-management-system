@@ -1,11 +1,14 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include("config.php");
-session_start();
 
 if(isset($_SESSION['uid'])){
 
     if(isset($_POST['theme'])){
-        $theme = $_POST['theme'];
+        // Only the two themes the UI knows can be stored or echoed back.
+        $theme = in_array($_POST['theme'], ['light', 'dark'], true) ? $_POST['theme'] : 'light';
         $uid = $_SESSION['uid'];
         echo $theme;
 

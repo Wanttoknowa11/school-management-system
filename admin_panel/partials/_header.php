@@ -42,15 +42,17 @@
     $theme = "light";
    
     $uid = $_SESSION['uid'];
-    $query = "SELECT theme FROM users WHERE id='$uid'";
-    $result = mysqli_query($conn, $query);
+    $stmt = mysqli_prepare($conn, "SELECT theme FROM users WHERE id = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "s", $uid);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
     if(mysqli_num_rows($result) > 0){
       $row = mysqli_fetch_array($result);
-   
-      $theme = $row['theme'];
+
+      $theme = in_array($row['theme'], ['light', 'dark'], true) ? $row['theme'] : 'light';
     }
 ?>
-<body class='<?php echo $theme; ?>'>
+<body class='<?php echo b44_e($theme); ?>'>
 
 
  

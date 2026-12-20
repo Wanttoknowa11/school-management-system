@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include("config.php");
 
 $response = array();
@@ -93,8 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                     $end_date = date('d M, Y', strtotime($row['end_date']));
 
                     $response['data'] .= '<tr>
-                    <td class="text-center">' . $teacherName . '</td>
-                    <td class="text-center">' . $row['leave_type'] . '</td>
+                    <td class="text-center">' . b44_e($teacherName) . '</td>
+                    <td class="text-center">' . b44_e($row['leave_type']) . '</td>
                     <td class="text-center">' . $send_date . '</td>
                     <td class="text-center">' . $start_date . ' - ' . $end_date . '</td>
                     <td class="content-center">

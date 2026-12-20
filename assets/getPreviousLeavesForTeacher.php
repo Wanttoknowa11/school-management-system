@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include("config.php");
 
 $response = array();
@@ -87,11 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 <div id="flush-'.$row['s_no'].'" class="accordion-collapse collapse" data-bs-parent="#leave-accordion">
                     <div class="accordion-body">
                         <div class="mb-2">
-                            <b>STATUS - </b>'. $row['status'] .'
+                            <b>STATUS - </b>'. b44_e($row['status']) .'
                         </div>
                         <div>
                             <b>DESCRIPTION - </b>
-                            <p>'. $row['leave_desc'] .'</p>
+                            <p>'. b44_e($row['leave_desc']) .'</p>
                         </div>
                         <div>
                             <b>DATE RANGE - </b>

@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include('config.php');
 $response = array();
 error_reporting(E_ALL);
@@ -79,10 +82,10 @@ if (isset($_POST['begin'])) {
                         <div class="card-body">
                             <div class="card-content">
                                 <div class="flex-heading">
-                                    <h5 class="card-title">' . ucfirst($title)  . '</h5> <span class="' . $disks[$importanceInt - 1] . '"></span>
+                                    <h5 class="card-title">' . b44_e(ucfirst($title)) . '</h5> <span class="' . $disks[$importanceInt - 1] . '"></span>
                                 </div>
                                 <small>' . $formattedTime . '</small>
-                                <p class="card-text">' .ucfirst($body)   . '</p>
+                                <p class="card-text">' . b44_e(ucfirst($body)) . '</p>
                             </div>
                             <div class="card-buttons">
                                 <div class="files">

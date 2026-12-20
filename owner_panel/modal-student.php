@@ -86,10 +86,14 @@ error_reporting(0);
   
   $data = "";
 
-  $sql="SELECT * FROM students where id = '{$_GET['id']}'";
-  $result=mysqli_query($conn,$sql);
+  $studentId = isset($_GET['id']) ? (string) $_GET['id'] : '';
+  $stmt = mysqli_prepare($conn, "SELECT * FROM students WHERE id = ? LIMIT 1");
+  mysqli_stmt_bind_param($stmt, "s", $studentId);
+  mysqli_stmt_execute($stmt);
+  $result = mysqli_stmt_get_result($stmt);
   if(mysqli_num_rows($result)>0){
     while($row=mysqli_fetch_assoc($result)){
+        $row = array_map('b44_e', $row);
         $data .= "<div class='card'>
                     <img src='../studentUploads/".$row['image']."' class='card-img-top' alt='profile image of teacher'/>
                     <div class='card-body'>

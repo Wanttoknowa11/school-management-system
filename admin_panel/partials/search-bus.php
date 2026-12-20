@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../assets/security.php';
+b44_require_role('admin');
+
 include("config.php");
 
 // Sanitize user input to prevent SQL injection

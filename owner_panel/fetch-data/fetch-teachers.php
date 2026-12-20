@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../assets/security.php';
+b44_require_role('owner');
+
  include("../../assets/config.php");
  $sql="select * from teachers";
  $result=mysqli_query($conn,$sql);

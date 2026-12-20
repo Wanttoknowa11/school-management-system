@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/../../assets/security.php';
+b44_require_role('student');
+
 error_reporting(0);
 include('../../assets/config.php');
 
-$data = file_get_contents("php://input");
-$input = json_decode($data,true);
-$id = $input['id'] . "";
+// A student may only read their own marks, whatever id the request sends.
+$id = (string) $_SESSION['uid'];
 $output = array();
 
 $stmt = $conn->prepare("SELECT * FROM `marks` WHERE `student_id`=? ORDER BY `s_no` DESC LIMIT 10");
@@ -18,9 +20,12 @@ if ($result2->num_rows > 0) {
         $examId = $row2['exam_id'];
         $mark = $row2['marks'];
 
-        $query3 = "SELECT * FROM `exams` WHERE `exam_id`='$examId'";
-        $result3 = $conn->query($query3);
+        $stmt3 = $conn->prepare("SELECT * FROM `exams` WHERE `exam_id` = ? LIMIT 1");
+        $stmt3->bind_param("s", $examId);
+        $stmt3->execute();
+        $result3 = $stmt3->get_result();
         $row3 = $result3->fetch_assoc();
+        $stmt3->close();
 
         // Formatting date
         $dateDB = $row3['timestamp'];

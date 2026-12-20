@@ -1,4 +1,7 @@
 <?php
+include(__DIR__ . '/../assets/noSessionRedirect.php');
+include(__DIR__ . '/verifyRoleRedirect.php');
+
 include('../assets/config.php');
 ?>
 <!DOCTYPE html>
@@ -49,13 +52,17 @@ include('../assets/config.php');
   </div>
 </nav>
 <?php
-$sql = "SELECT * FROM bus_root WHERE bus_id='{$_GET['bus_id']}'";
-$result = mysqli_query($conn, $sql);
+$busId = isset($_GET['bus_id']) ? (string) $_GET['bus_id'] : '';
+$stmt = mysqli_prepare($conn, "SELECT * FROM bus_root WHERE bus_id = ?");
+mysqli_stmt_bind_param($stmt, "s", $busId);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
 
 if(mysqli_num_rows($result) > 0) {
     echo "<div class='position border-0 pb-5 shadow'><h3>Bus Stops</h3>";
 
     while($row = mysqli_fetch_assoc($result)) {
+        $row = array_map('b44_e', $row);
         
         echo "<div class='d-flex mt-5 mb-1 align-items-center justify-content-center'>
               <h6 style='width: 150px; text-align: right;'>{$row['arrival_time']}</h6>

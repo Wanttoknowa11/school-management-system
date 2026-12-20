@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include("config.php");
-session_start();
 
 $response = "";
 $deleted = false;
@@ -36,11 +38,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             mysqli_stmt_close($stmt2);
 
 
-            $filename = $_FILES["files"]["name"];
             $tempname = $_FILES["files"]["tmp_name"];
 
-            $fileInfo = pathinfo($filename);
-            $fileExtension = strtolower($fileInfo['extension']);
+            $fileExtension = b44_upload_extension($_FILES["files"], ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'csv', 'zip', 'jpg', 'jpeg', 'png', 'gif']);
+            if ($fileExtension === null) {
+                echo "Invalid file type!";
+                exit();
+            }
 
             if ($result == "") {
                 // Uncomment the following code after testin

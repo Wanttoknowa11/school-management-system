@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../assets/security.php';
+b44_require_role('owner');
+
  include("../../assets/config.php");
 
 // Assuming noticeId is sent via POST method

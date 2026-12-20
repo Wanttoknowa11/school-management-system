@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include('config.php');
 $response = array();
 $selected = true;

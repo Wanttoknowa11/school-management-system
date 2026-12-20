@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 
 include("config.php");
 
@@ -32,8 +35,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $relation = $_POST["relation"];
 
 
-    $sql = "SELECT * FROM students WHERE id='$id'";
-    $result = mysqli_query($conn, $sql);
+    $gate = mysqli_prepare($conn, "SELECT 1 FROM students WHERE id = ? LIMIT 1");
+    mysqli_stmt_bind_param($gate, "s", $id);
+    mysqli_stmt_execute($gate);
+    $result = mysqli_stmt_get_result($gate);
 
     if (mysqli_num_rows($result) > 0) {
 

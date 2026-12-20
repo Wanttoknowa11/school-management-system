@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 if (isset($_POST["msg"])) {
-    session_start();
     include("config.php");
 
     $msg = $_POST["msg"];

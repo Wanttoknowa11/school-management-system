@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/../../assets/security.php';
+b44_require_role('owner');
+
  include("../../assets/config.php");
-session_start();
 $response = array();
 
 

@@ -1,7 +1,9 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include('config.php');
 $response = array();
-session_start();
 
 if(isset($_SESSION['uid'])){
     $uid = $_SESSION['uid'];

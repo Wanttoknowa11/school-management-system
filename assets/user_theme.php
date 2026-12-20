@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 include("config.php");
-session_start();
 $theme = "light";
 
 if(isset($_SESSION['uid'])){
@@ -24,10 +26,10 @@ if(isset($_SESSION['uid'])){
     mysqli_stmt_close($stmt);
 
     // Update theme variable
-    if ($themeResult !== null) {
+    if ($themeResult !== null && in_array($themeResult, ['light', 'dark'], true)) {
         $theme = $themeResult;
     }
 }
 
-echo $theme;
+echo b44_e($theme);
 ?>

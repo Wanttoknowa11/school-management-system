@@ -137,7 +137,7 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label for="leave-desc" class="form-label">Leave Description </label>
-                                                <textarea class="form-control" name="leave-desc" id="leave-desc" rows="3" required><?php echo $dataRow['leave_desc']; ?></textarea>
+                                                <textarea class="form-control" name="leave-desc" id="leave-desc" rows="3" required><?php echo b44_e($dataRow['leave_desc']); ?></textarea>
                                                 <div class="invalid-feedback">
                                                     required!
                                                 </div>

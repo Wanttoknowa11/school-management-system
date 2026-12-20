@@ -1,7 +1,9 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 
 include('config.php');
-session_start();
 
 if (isset($_POST['id']) && isset($_SESSION['uid'])) {
     $id = $_POST['id'];
@@ -50,7 +52,7 @@ if (isset($_POST['id']) && isset($_SESSION['uid'])) {
 
                 $data['feedbacks'] .= '<div class="card mb-2 px-3  feedback-msg">
                 <p class="mt-0 pt-0 text-break">
-                    ' . $row['msg'] . '
+                    ' . b44_e($row['msg']) . '
                 </p>
 
                 <div class="_flex w-100" style="align-items: center;">

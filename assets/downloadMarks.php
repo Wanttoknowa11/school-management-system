@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/security.php';
+b44_require_login();
+
 
 include("config.php");
 $response = "";
@@ -136,8 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                                                     $Name = $row3['fname'] . " " . $row3['lname'];
 
                                                      echo '<tr>
-                                                     <td>' . $studentId . '</td>
-                                                     <td>' . ucfirst(strtolower($Name)) . '</td>
+                                                     <td>' . b44_e($studentId) . '</td>
+                                                     <td>' . b44_e(ucfirst(strtolower($Name))) . '</td>
                                                      <td>' . $obtainedMarks . '&nbsp;/&nbsp;' . $totalMarks . '</td>
                                                      <td>'.$passFail.'</td>
                                                  </tr>';
@@ -177,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 </div>
             </div>
         </div>
-            <input type="hidden" value="<?php echo $_POST['examId']; ?>">
+            <input type="hidden" value="<?php echo b44_e($_POST['examId']); ?>">
 
         <script>
 
