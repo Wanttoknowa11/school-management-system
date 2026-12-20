@@ -3,12 +3,14 @@ include("config.php");
 
 if (isset($_POST['name'])) {
     $name = $_POST['name'];
+    $schoolId = b44_school_id();
     $query = "";
     $resultOutput = array();
 
     if ($name == "") {
-        $query = "SELECT * FROM teachers;";
+        $query = "SELECT * FROM teachers WHERE school_id=?;";
         $stmt = mysqli_prepare($conn, $query);
+        mysqli_stmt_bind_param($stmt, "i", $schoolId);
     } else {
         if (stripos($name, " ") !== false) {
             $array = explode(' ', $name, 2);
@@ -17,6 +19,7 @@ if (isset($_POST['name'])) {
             FROM (
                 SELECT *
                 FROM teachers
+                WHERE school_id=?
             ) AS temp_table
             WHERE (fname LIKE ? AND lname LIKE ?)
                 OR (fname LIKE ? AND lname LIKE ?)
@@ -27,16 +30,17 @@ if (isset($_POST['name'])) {
             $param2 = '%' . $array[1] . "%";
             $param3 = $array[1] . '%';
             $param4 = '%' . $array[0] . "%";
-            mysqli_stmt_bind_param($stmt, "ssss", $param1, $param2, $param3, $param4);
+            mysqli_stmt_bind_param($stmt, "issss", $schoolId, $param1, $param2, $param3, $param4);
         } else {
             $query = "SELECT *
             FROM teachers
-                WHERE (fname LIKE ? OR lname LIKE ?)
+                WHERE school_id=?
+                AND (fname LIKE ? OR lname LIKE ?)
             ORDER BY fname, lname ASC;";
 
             $stmt = mysqli_prepare($conn, $query);
             $param = '%' . $name . '%';
-            mysqli_stmt_bind_param($stmt, "ss", $param, $param);
+            mysqli_stmt_bind_param($stmt, "iss", $schoolId, $param, $param);
         }
     }
 

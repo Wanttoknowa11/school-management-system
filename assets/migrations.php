@@ -71,9 +71,56 @@ if (!function_exists('b44_run_migrations')) {
                 ADD COLUMN IF NOT EXISTS `school_id` int(11) NOT NULL DEFAULT 1";
         }
 
+        // Attendance holds one register per student per day. The original schema
+        // stored a timestamp and allowed a re-submit to insert a second row, so
+        // percentages could exceed 100%. Normalise the date, drop the duplicate
+        // rows and let the database enforce one row per student per day.
+        $attendance = [
+            function ($conn) {
+                mysqli_query($conn, "DELETE a FROM `attendence` a
+                    JOIN `attendence` b
+                      ON a.`student_id` = b.`student_id`
+                     AND a.`school_id` = b.`school_id`
+                     AND DATE(a.`date`) = DATE(b.`date`)
+                     AND a.`s_no` < b.`s_no`");
+                return mysqli_query($conn, "UPDATE `attendence` SET `date` = DATE(`date`)");
+            },
+            function ($conn) {
+                if (b44_index_exists($conn, 'attendence', 'attendence_student_day')) {
+                    return true;
+                }
+                return mysqli_query($conn, "ALTER TABLE `attendence`
+                    ADD UNIQUE KEY `attendence_student_day` (`school_id`, `student_id`, `date`)");
+            },
+            function ($conn) {
+                if (b44_index_exists($conn, 'attendence', 'attendence_class_day')) {
+                    return true;
+                }
+                return mysqli_query($conn, "ALTER TABLE `attendence`
+                    ADD KEY `attendence_class_day` (`school_id`, `class`, `section`, `date`)");
+            },
+        ];
+
         return [
             '2026_12_19_tenancy' => $tenancy,
+            '2026_12_20_attendance' => $attendance,
         ];
+    }
+
+    /** True when `$table` already has an index called `$index`. */
+    function b44_index_exists($conn, string $table, string $index): bool
+    {
+        $tableName = mysqli_real_escape_string($conn, $table);
+        $indexName = mysqli_real_escape_string($conn, $index);
+
+        $result = mysqli_query($conn, "SHOW INDEX FROM `$tableName` WHERE `Key_name` = '$indexName'");
+        if (!$result) {
+            return false;
+        }
+
+        $exists = mysqli_num_rows($result) > 0;
+        mysqli_free_result($result);
+        return $exists;
     }
 
     function b44_run_migrations($conn): void
@@ -105,7 +152,10 @@ if (!function_exists('b44_run_migrations')) {
             }
 
             foreach ($statements as $statement) {
-                if (!mysqli_query($conn, $statement)) {
+                // A statement is either SQL or a callable for steps that need to
+                // inspect the schema first (e.g. adding a missing index).
+                $applied = is_callable($statement) ? (bool) $statement($conn) : mysqli_query($conn, $statement);
+                if (!$applied) {
                     error_log('[base44] migration ' . $version . ' failed: ' . mysqli_error($conn));
                     return; // stop here; the next request retries this version
                 }

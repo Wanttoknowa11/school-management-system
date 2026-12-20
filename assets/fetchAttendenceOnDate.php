@@ -13,26 +13,24 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $begin = (int) ($decodedData['begin']);
     $limit = (int) ($decodedData['limit']);
 
-    $dateObject = new DateTime($date);      // it gets todays date
-    $day = $dateObject->format('d');
-    $month = $dateObject->format('m');
-    $year = $dateObject->format('Y');
-
+    $schoolId = b44_school_id();
+    $dateObject = new DateTime($date);      // the day the register was taken
+    $date = $dateObject->format('Y-m-d');
 
     $limitStringPart = "LIMIT ?";       // you can make query at whole
 
-    $query = "SELECT * FROM `attendence` WHERE (`class`=? AND `section`=?) AND (Day(`date`)=? AND Month(`date`)=? AND Year(`date`)=?) ORDER BY `s_no` ASC ". $limitStringPart ." OFFSET ? ";
+    $query = "SELECT * FROM `attendence` WHERE (`school_id`=? AND `class`=? AND `section`=?) AND `date`=? ORDER BY `s_no` ASC ". $limitStringPart ." OFFSET ? ";
    
     $stmt = mysqli_prepare($conn, $query);
-    mysqli_stmt_bind_param($stmt, "sssssii", $class, $section, $day, $month, $year, $limit, $begin);
+    mysqli_stmt_bind_param($stmt, "isssii", $schoolId, $class, $section, $date, $limit, $begin);
 
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
     mysqli_stmt_close($stmt);
 
-    $sql = "SELECT COUNT(*) FROM `attendence` WHERE (`class`=? AND `section`=?) AND (Day(`date`)=? AND Month(`date`)=? AND Year(`date`)=?)";
+    $sql = "SELECT COUNT(*) FROM `attendence` WHERE (`school_id`=? AND `class`=? AND `section`=?) AND `date`=?";
     $stmt1 = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt1, "sssss", $class, $section, $day, $month, $year);
+    mysqli_stmt_bind_param($stmt1, "isss", $schoolId, $class, $section, $date);
     mysqli_stmt_execute($stmt1);
     mysqli_stmt_bind_result($stmt1, $rowCount);
     mysqli_stmt_fetch($stmt1);
@@ -47,9 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
             $studentId = $row['student_id'];
 
-            $query2 = "SELECT `fname`, `lname`, `image` FROM `students` WHERE `id`=?";
+            $query2 = "SELECT `fname`, `lname`, `image` FROM `students` WHERE `id`=? AND `school_id`=?";
             $stmt2 = mysqli_prepare($conn, $query2);
-            mysqli_stmt_bind_param($stmt2, "s", $studentId);
+            mysqli_stmt_bind_param($stmt2, "si", $studentId, $schoolId);
         
             mysqli_stmt_execute($stmt2);
             $result2 = mysqli_stmt_get_result($stmt2);

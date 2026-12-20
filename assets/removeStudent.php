@@ -4,11 +4,12 @@ $response = '';
 
 if (isset($_POST['studentid'])) {
     $studentid = $_POST['studentid'];
+    $schoolId = b44_school_id();
 
     // Check if student exists
-    $checkSql = "SELECT * FROM students WHERE id=?";
+    $checkSql = "SELECT * FROM students WHERE id=? AND school_id=?";
     $checkStmt = mysqli_prepare($conn, $checkSql);
-    mysqli_stmt_bind_param($checkStmt, "s", $studentid);
+    mysqli_stmt_bind_param($checkStmt, "si", $studentid, $schoolId);
     mysqli_stmt_execute($checkStmt);
     $checkResult = mysqli_stmt_get_result($checkStmt);
 
@@ -21,14 +22,15 @@ if (isset($_POST['studentid'])) {
 
         // Prepare and execute DELETE statements
         $deleteStmts = [
-            mysqli_prepare($conn, "DELETE FROM students WHERE id = ?"),
-            mysqli_prepare($conn, "DELETE FROM student_guardian WHERE id = ?"),
-            mysqli_prepare($conn, "DELETE FROM users WHERE id = ?"),
-            mysqli_prepare($conn, "DELETE FROM `feedback` WHERE `receiver_id` = ?")
+            ["DELETE FROM students WHERE id = ? AND school_id = ?", "si", [$studentid, $schoolId]],
+            ["DELETE FROM student_guardian WHERE id = ?", "s", [$studentid]],
+            ["DELETE FROM users WHERE id = ? AND school_id = ?", "si", [$studentid, $schoolId]],
+            ["DELETE FROM `feedback` WHERE `receiver_id` = ?", "s", [$studentid]]
         ];
 
-        foreach ($deleteStmts as $stmt) {
-            mysqli_stmt_bind_param($stmt, "s", $studentid);
+        foreach ($deleteStmts as [$deleteSql, $types, $params]) {
+            $stmt = mysqli_prepare($conn, $deleteSql);
+            mysqli_stmt_bind_param($stmt, $types, ...$params);
             if (!mysqli_stmt_execute($stmt)) {
                 // Rollback on failure
                 mysqli_rollback($conn);

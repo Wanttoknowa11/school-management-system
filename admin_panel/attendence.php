@@ -115,6 +115,19 @@
                             </div>
                             <br>
 
+                            <div class="container" style="display: flex;">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-auto">
+                                        <label for="attendenceDate" class="col-form-label">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </label>
+                                    </div>
+                                    <div class="col-auto">
+                                        <input type="date" class="form-control" style="max-width: 100%;" id="attendenceDate">
+                                        <div class="form-text">Leave it on today, or pick an earlier day to fill or correct that register.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <br>
+
                             <div class="container">
                                 <a class="find" id="findForAttendence">
                                 <i class='bx bx-search-alt'></i>
@@ -157,6 +170,7 @@
                                         <th>Total Days</th>
                                         <th>Present</th>
                                         <th>Percentage</th>
+                                        <th>Attendence</th>
                                     </tr>
                                 </thead>
                                 <tbody id="takeAttendenceTable">
@@ -268,7 +282,7 @@
                                             class="col-form-label">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </label>
                                     </div>
                                     <div class="col-auto">
-                                        <input type="date" class="form-control" style="width: 400px;" id="dateInput"
+                                        <input type="date" class="form-control" style="max-width: 100%;" id="dateInput"
                                             aria-describedby="emailHelp" data-date-format="DD MMMM YYYY">
 
                                         <div class="invalid-feedback invalid-date" id="edit-invalid-file">

@@ -31,6 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $gcity = $dataObject["gcity"];
     $gzip = $dataObject["gzip"];
     $relation = $dataObject["relation"];
+    $schoolId = b44_school_id();
 
     // Use prepared statement to check if the email already exists
     $sql = "SELECT * FROM users WHERE email=?";
@@ -44,9 +45,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
 
         // Use prepared statements for inserting teacher details
-        $addTeacherDetailQuery = "INSERT INTO `teachers` (`s_no`, `id`, `fname`, `lname`, `class`,`section`, `subject`, `gender`, `dob`, `phone`, `email`, `address`, `city`, `zip`, `state`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $addTeacherDetailQuery = "INSERT INTO `teachers` (`s_no`, `id`, `fname`, `lname`, `class`,`section`, `subject`, `gender`, `dob`, `phone`, `email`, `address`, `city`, `zip`, `state`, `school_id`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = mysqli_prepare($conn, $addTeacherDetailQuery);
-        mysqli_stmt_bind_param($stmt, "ssssssssssssss", $uniqueId, $fname, $lname, $_class , $_section, $subject, $gender, $dob, $phone, $email, $address, $city, $zip, $state);
+        mysqli_stmt_bind_param($stmt, "ssssssssssssssi", $uniqueId, $fname, $lname, $_class , $_section, $subject, $gender, $dob, $phone, $email, $address, $city, $zip, $state, $schoolId);
         mysqli_stmt_execute($stmt);
 
         // Use prepared statements for inserting guardian details
@@ -58,9 +59,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // Use prepared statements for inserting user details
         $password = str_replace("-", "", $dob); 
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-        $addUserDetailQuery = "INSERT INTO `users` (`s_no`, `id`, `email`, `password_hash`, `role`, `theme`) VALUES (NULL, ?, ?, ?, 'teacher', 'light')";
+        $addUserDetailQuery = "INSERT INTO `users` (`s_no`, `id`, `email`, `password_hash`, `role`, `theme`, `school_id`) VALUES (NULL, ?, ?, ?, 'teacher', 'light', ?)";
         $stmt = mysqli_prepare($conn, $addUserDetailQuery);
-        mysqli_stmt_bind_param($stmt, "sss", $uniqueId, $email, $passwordHash);
+        mysqli_stmt_bind_param($stmt, "sssi", $uniqueId, $email, $passwordHash, $schoolId);
         mysqli_stmt_execute($stmt);
 
         echo 'success';

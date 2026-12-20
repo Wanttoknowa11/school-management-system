@@ -10,14 +10,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = $data['name'];
     $class = $data['as'];
     $section = $data['a'];
+    $schoolId = b44_school_id();
 
     $query = "";
     $resultOutput = array();
 
     if ($name == "") {
-        $query = "SELECT * FROM students  WHERE class=? AND section=?  ORDER BY fname, lname ASC;";
+        $query = "SELECT * FROM students  WHERE class=? AND section=?  AND school_id=?  ORDER BY fname, lname ASC;";
         $stmt = mysqli_prepare($conn, $query);
-        mysqli_stmt_bind_param($stmt, "ss", $class, $section);
+        mysqli_stmt_bind_param($stmt, "ssi", $class, $section, $schoolId);
     } else {
         if (stripos($name, " ") !== false) {
             $array = explode(' ', $name, 2);
@@ -26,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             FROM (
                 SELECT *
                 FROM students
-                WHERE class=? AND section=?
+                WHERE class=? AND section=? AND school_id=?
             ) AS temp_table
             WHERE (fname LIKE ? AND lname LIKE ?)
                 OR (fname LIKE ? AND lname LIKE ?)
@@ -37,17 +38,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $param2 = '%' . $array[1] . "%";
             $param3 = $array[1] . '%';
             $param4 = '%' . $array[0] . "%";
-            mysqli_stmt_bind_param($stmt, "ssssss", $class, $section, $param1, $param2, $param3, $param4);
+            mysqli_stmt_bind_param($stmt, "ssissss", $class, $section, $schoolId, $param1, $param2, $param3, $param4);
         } else {
             $query = "SELECT *
             FROM students
             WHERE class=? AND section=?
+                AND school_id=?
                 AND (fname LIKE ? OR lname LIKE ?)
             ORDER BY fname, lname ASC;";
 
             $stmt = mysqli_prepare($conn, $query);
             $param = '%' . $name . '%';
-            mysqli_stmt_bind_param($stmt, "ssss", $class, $section, $param, $param);
+            mysqli_stmt_bind_param($stmt, "ssiss", $class, $section, $schoolId, $param, $param);
         }
     }
 
