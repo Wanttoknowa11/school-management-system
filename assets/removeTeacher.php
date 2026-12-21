@@ -4,11 +4,12 @@ include("config.php");
 
 if (isset($_POST['teacherid'])) {
     $teacherid = $_POST['teacherid'];
+    $schoolId = b44_school_id();
 
     // Check if teacher exists
-    $checkSql = "SELECT * FROM `teachers` WHERE `id`=?";
+    $checkSql = "SELECT * FROM `teachers` WHERE `id`=? AND `school_id`=?";
     $checkStmt = mysqli_prepare($conn, $checkSql);
-    mysqli_stmt_bind_param($checkStmt, "s", $teacherid);
+    mysqli_stmt_bind_param($checkStmt, "si", $teacherid, $schoolId);
     mysqli_stmt_execute($checkStmt);
     $checkResult = mysqli_stmt_get_result($checkStmt);
 
@@ -22,16 +23,17 @@ if (isset($_POST['teacherid'])) {
 
         // Prepare and execute DELETE statements
         $deleteStmts = [
-            mysqli_prepare($conn, "DELETE FROM `teachers` WHERE `id` = ?"),
-            mysqli_prepare($conn, "DELETE FROM `teacher_guardian` WHERE `id` = ?"),
-            mysqli_prepare($conn, "DELETE FROM `users` WHERE `id` = ?"),
-            mysqli_prepare($conn, "DELETE FROM `reminders` WHERE `id` = ?"),
-            mysqli_prepare($conn, "DELETE FROM `leaves` WHERE `sender_id` = ?"),
-            mysqli_prepare($conn, "DELETE FROM `feedback` WHERE `sender_id` = ?")
+            ["DELETE FROM `teachers` WHERE `id` = ? AND `school_id` = ?", "si", [$teacherid, $schoolId]],
+            ["DELETE FROM `teacher_guardian` WHERE `id` = ?", "s", [$teacherid]],
+            ["DELETE FROM `users` WHERE `id` = ? AND `school_id` = ?", "si", [$teacherid, $schoolId]],
+            ["DELETE FROM `reminders` WHERE `id` = ?", "s", [$teacherid]],
+            ["DELETE FROM `leaves` WHERE `sender_id` = ?", "s", [$teacherid]],
+            ["DELETE FROM `feedback` WHERE `sender_id` = ?", "s", [$teacherid]]
         ];
 
-        foreach ($deleteStmts as $stmt) {
-            mysqli_stmt_bind_param($stmt, "s", $teacherid);
+        foreach ($deleteStmts as [$deleteSql, $types, $params]) {
+            $stmt = mysqli_prepare($conn, $deleteSql);
+            mysqli_stmt_bind_param($stmt, $types, ...$params);
             if (!mysqli_stmt_execute($stmt)) {
                 // Rollback on failure
                 mysqli_rollback($conn);

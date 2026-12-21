@@ -4,10 +4,11 @@ $response = array();
 
 if (isset($_POST['class'])) {
     $class = $_POST['class'];
+    $schoolId = b44_school_id();
 
-    $sql = "SELECT * FROM subjects WHERE class=?";
+    $sql = "SELECT * FROM subjects WHERE class=? AND school_id=?";
     $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "s", $class);
+    mysqli_stmt_bind_param($stmt, "si", $class, $schoolId);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
 

@@ -114,6 +114,19 @@
                             </div>
                             <br>
 
+                            <div class="container" style="display: flex;">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-auto">
+                                        <label for="attendenceDate" class="col-form-label">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </label>
+                                    </div>
+                                    <div class="col-auto">
+                                        <input type="date" class="form-control" style="max-width: 100%;" id="attendenceDate">
+                                        <div class="form-text">Leave it on today, or pick an earlier day to fill or correct that register.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <br>
+
                             <div class="container">
                                 <a class="find" id="findForAttendence">
                                     <i class='bx bx-search'></i>
@@ -262,7 +275,7 @@
                                         <label for="inputPassword6" class="col-form-label">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </label>
                                     </div>
                                     <div class="col-auto">
-                                    <input type="date" class="form-control" style="width: 400px;" id="dateInput" aria-describedby="emailHelp">
+                                    <input type="date" class="form-control" style="max-width: 100%;" id="dateInput" aria-describedby="emailHelp">
 
                                     <div class="invalid-feedback invalid-date" id="edit-invalid-file">
                                                         Please choose date here!

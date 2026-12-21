@@ -7,12 +7,14 @@ if (isset($_POST['id'])) {
         'id' => $id
     );
 
+    $schoolId = b44_school_id();
+
     $sql = "SELECT *
        FROM teachers
        INNER JOIN teacher_guardian ON teachers.id = teacher_guardian.id  
-       WHERE teachers.id = ?";
+       WHERE teachers.id = ? AND teachers.school_id = ?";
     $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "s", $id);
+    mysqli_stmt_bind_param($stmt, "si", $id, $schoolId);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
 

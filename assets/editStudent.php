@@ -32,15 +32,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $relation = $_POST["relation"];
 
 
-    $sql = "SELECT * FROM students WHERE id='$id'";
-    $result = mysqli_query($conn, $sql);
+    $schoolId = b44_school_id();
+
+    $sql = "SELECT * FROM students WHERE id=? AND school_id=?";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "si", $id, $schoolId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
 
     if (mysqli_num_rows($result) > 0) {
+        mysqli_stmt_close($stmt);
 
-        $query = "UPDATE `students` SET `fname`=?, `lname`=?, `father`=?, `class`=?, `section`=?, `gender`=?, `dob`=?, `phone`=?, `email`=?, `address`=?, `city`=?, `zip`=?, `state`=? WHERE `id`=?";
+        $query = "UPDATE `students` SET `fname`=?, `lname`=?, `father`=?, `class`=?, `section`=?, `gender`=?, `dob`=?, `phone`=?, `email`=?, `address`=?, `city`=?, `zip`=?, `state`=? WHERE `id`=? AND `school_id`=?";
 
         $stmt = mysqli_prepare($conn, $query);
-        mysqli_stmt_bind_param($stmt, "ssssssssssssss", $fname, $lname, $father, $class, $section, $gender, $dob, $phone, $email, $address, $city, $zip, $state, $id);
+        mysqli_stmt_bind_param($stmt, "ssssssssssssssi", $fname, $lname, $father, $class, $section, $gender, $dob, $phone, $email, $address, $city, $zip, $state, $id, $schoolId);
      
         
         
@@ -50,10 +56,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         mysqli_stmt_bind_param($stmt2, "sssssss", $guardian, $gphone, $gaddress, $gcity, $gzip, $relation, $id);
         
         
-        $query3 = "UPDATE users SET email=? WHERE id=?";
+        $query3 = "UPDATE users SET email=? WHERE id=? AND school_id=?";
         
         $stmt3 = mysqli_prepare($conn, $query3);
-        mysqli_stmt_bind_param($stmt3, "ss", $email, $id);
+        mysqli_stmt_bind_param($stmt3, "ssi", $email, $id, $schoolId);
         
         
         if (mysqli_stmt_execute($stmt) && mysqli_stmt_execute($stmt2) && mysqli_stmt_execute($stmt3)) {

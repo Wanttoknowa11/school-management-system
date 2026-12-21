@@ -4,8 +4,27 @@ var pageCount = 1;
 var totalNotices = 0;
 
 
-document.addEventListener("DOMContentLoaded", showStudentsForAttendence);
+document.addEventListener("DOMContentLoaded", function () {
+  var dateInput = document.getElementById("attendenceDate");
+  if (dateInput && dateInput.value === "") {
+    dateInput.value = attendenceToday();
+  }
+  showStudentsForAttendence();
+});
 document.getElementById("findForAttendence").addEventListener("click", showStudentsForAttendence);
+
+// Today's date as yyyy-mm-dd, in the device's own time zone.
+function attendenceToday() {
+  var now = new Date();
+  var month = String(now.getMonth() + 1).padStart(2, "0");
+  var day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
+function attendenceDateValue() {
+  var dateInput = document.getElementById("attendenceDate");
+  return dateInput && dateInput.value !== "" ? dateInput.value : attendenceToday();
+}
 
 function showStudentsForAttendence() {
 
@@ -20,7 +39,8 @@ function showStudentsForAttendence() {
 
   var _object_ = {
     class: _class + "",
-    section: _section + ""
+    section: _section + "",
+    date: attendenceDateValue()
   };
 
   fetch("../assets/fetchStudentForAttendenceToAdmin.php", {
@@ -34,7 +54,15 @@ function showStudentsForAttendence() {
     .then(data => {
 
      
-      if (data[0] === "READY_TO_TAKE") {
+      if (data[0] === "READY_TO_TAKE" || data[0] === "ALREADY_TAKEN") {
+        if (data[0] === "ALREADY_TAKEN") {
+          let myToast = new bootstrap.Toast(document.getElementById('liveToast'));
+          let liveToast = document.getElementById("liveToast");
+          liveToast.style.backgroundColor = "#FEF3C7";
+          liveToast.style.color = '#92400E';
+          document.getElementById('toast-alert-message').innerHTML = "Register for " + data[2] + " was already taken - change the marks and submit to correct it.";
+          myToast.show();
+        }
         if (data[1] === "No Data") {
           document.querySelector("#dropDownListForSubmit").disabled = true;
 
@@ -112,7 +140,7 @@ function submitAttendence() {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(attendenceObject),
+    body: JSON.stringify({ date: attendenceDateValue(), students: attendenceObject }),
   })
     .then(response => response.text())
     .then(data => {

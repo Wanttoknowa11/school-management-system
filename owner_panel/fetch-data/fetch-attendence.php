@@ -11,20 +11,32 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
    $id=$data['id'];
    $month = date('m');         
+   $schoolId = b44_school_id();
 
+        $classQuery = "SELECT `class`, `section` FROM `students` WHERE `id` = ? AND `school_id` = ?";
+        $stmt0 = mysqli_prepare($conn, $classQuery);
+        mysqli_stmt_bind_param($stmt0, "si", $id, $schoolId);
+        mysqli_stmt_execute($stmt0);
+        $classResult = mysqli_stmt_get_result($stmt0);
+        $classRow = $classResult ? mysqli_fetch_assoc($classResult) : null;
+        mysqli_stmt_close($stmt0);
 
-        $presentquery = "SELECT COUNT(*) FROM `attendence` WHERE `student_id` = ? AND `attendence` = ?";
+        $studentClass = $classRow['class'] ?? "";
+        $studentSection = $classRow['section'] ?? "";
+
+        $presentquery = "SELECT COUNT(*) FROM `attendence` WHERE `student_id` = ? AND `attendence` = ? AND `school_id` = ?";
         $stmt2 = mysqli_prepare($conn, $presentquery);
         $temp = "1";
-        mysqli_stmt_bind_param($stmt2, "ss", $id, $temp);
+        mysqli_stmt_bind_param($stmt2, "ssi", $id, $temp, $schoolId);
         mysqli_stmt_execute($stmt2);
         mysqli_stmt_bind_result($stmt2, $presentCount);
         mysqli_stmt_fetch($stmt2);
         mysqli_stmt_close($stmt2);
 
 
-        $workingDaysQuery = "SELECT COUNT(DISTINCT DATE_FORMAT(`date`, '%Y-%m-%d')) FROM `attendence`;";
+        $workingDaysQuery = "SELECT COUNT(DISTINCT DATE_FORMAT(`date`, '%Y-%m-%d')) FROM `attendence` WHERE `school_id` = ? AND `class` = ? AND `section` = ?;";
         $stmt3 = mysqli_prepare($conn, $workingDaysQuery);
+        mysqli_stmt_bind_param($stmt3, "iss", $schoolId, $studentClass, $studentSection);
         mysqli_stmt_execute($stmt3);
         mysqli_stmt_bind_result($stmt3, $workingDays);
         mysqli_stmt_fetch($stmt3);

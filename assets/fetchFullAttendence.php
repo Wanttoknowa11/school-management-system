@@ -12,10 +12,12 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $section = $decodedData['section'];
 
 
-    $query = "SELECT * FROM `students` WHERE `class`=? AND `section`=? ORDER BY `fname` ASC, `lname` ASC;";
+    $schoolId = b44_school_id();
+
+    $query = "SELECT * FROM `students` WHERE `class`=? AND `section`=? AND `school_id`=? ORDER BY `fname` ASC, `lname` ASC;";
 
     $stmt = mysqli_prepare($conn, $query);
-    mysqli_stmt_bind_param($stmt, "ss", $class, $section);
+    mysqli_stmt_bind_param($stmt, "ssi", $class, $section, $schoolId);
 
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
@@ -51,10 +53,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                              FROM `attendence` 
                              WHERE `student_id` = ? 
                              AND `attendence` = ? 
+                             AND `school_id` = ?
                              AND `date` BETWEEN ? AND ?";
             $stmt2 = mysqli_prepare($conn, $presentquery);
             $temp = "1";
-            mysqli_stmt_bind_param($stmt2, "ssss", $row['id'], $temp, $startDate, $endDate);
+            mysqli_stmt_bind_param($stmt2, "ssiss", $row['id'], $temp, $schoolId, $startDate, $endDate);
             mysqli_stmt_execute($stmt2);
             mysqli_stmt_bind_result($stmt2, $presentCount);
             mysqli_stmt_fetch($stmt2);
@@ -62,9 +65,12 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             
             $workingDaysQuery = "SELECT COUNT(DISTINCT DATE_FORMAT(`date`, '%Y-%m-%d')) 
                                  FROM `attendence`
-                                 WHERE `date` BETWEEN ? AND ?";
+                                 WHERE `school_id` = ?
+                                 AND `class` = ?
+                                 AND `section` = ?
+                                 AND `date` BETWEEN ? AND ?";
             $stmt3 = mysqli_prepare($conn, $workingDaysQuery);
-            mysqli_stmt_bind_param($stmt3, "ss", $startDate, $endDate);
+            mysqli_stmt_bind_param($stmt3, "issss", $schoolId, $class, $section, $startDate, $endDate);
             mysqli_stmt_execute($stmt3);
             mysqli_stmt_bind_result($stmt3, $workingDays);
             mysqli_stmt_fetch($stmt3);

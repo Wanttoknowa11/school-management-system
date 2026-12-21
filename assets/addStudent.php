@@ -35,6 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $uploadDone = true;
     $invalidFormat = false;
+    $schoolId = b44_school_id();
 
     $sql = "SELECT * FROM users WHERE email=?";
     $stmt = mysqli_prepare($conn, $sql);
@@ -73,10 +74,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (!$invalidFormat) {
-            $addStudentDetailQuery = "INSERT INTO `students` (`s_no`, `id`, `fname`, `lname`, `father`, `gender`, `class`, `section`, `dob`, `image`, `phone`, `email`, `address`, `city`, `zip`, `state`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $addStudentDetailQuery = "INSERT INTO `students` (`s_no`, `id`, `fname`, `lname`, `father`, `gender`, `class`, `section`, `dob`, `image`, `phone`, `email`, `address`, `city`, `zip`, `state`, `school_id`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $stmt = mysqli_prepare($conn, $addStudentDetailQuery);
-            mysqli_stmt_bind_param($stmt, "sssssssssssssss", $uniqueId, $fname, $lname, $father, $gender, $class, $section, $dob, $imageName, $phone, $email, $address, $city, $zip, $state);
+            mysqli_stmt_bind_param($stmt, "sssssssssssssssi", $uniqueId, $fname, $lname, $father, $gender, $class, $section, $dob, $imageName, $phone, $email, $address, $city, $zip, $state, $schoolId);
             mysqli_stmt_execute($stmt);
 
             $addGuardianDetailQuery = "INSERT INTO `student_guardian` (`s_no`, `id`, `gname`, `gphone`, `gaddress`, `gcity`, `gzip`, `relation`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?)";
@@ -88,10 +89,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $password = str_replace("-", "", $dob);
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
-            $addUserDetailQuery = "INSERT INTO `users` (`s_no`, `id`, `email`, `password_hash`, `role`, `theme`) VALUES (NULL, ?, ?, ?, 'student', 'light')";
+            $addUserDetailQuery = "INSERT INTO `users` (`s_no`, `id`, `email`, `password_hash`, `role`, `theme`, `school_id`) VALUES (NULL, ?, ?, ?, 'student', 'light', ?)";
 
             $stmt = mysqli_prepare($conn, $addUserDetailQuery);
-            mysqli_stmt_bind_param($stmt, "sss", $uniqueId, $email, $passwordHash);
+            mysqli_stmt_bind_param($stmt, "sssi", $uniqueId, $email, $passwordHash, $schoolId);
             mysqli_stmt_execute($stmt);
 
             if (mysqli_stmt_affected_rows($stmt) > 0) {

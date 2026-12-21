@@ -298,9 +298,9 @@ function rc_student($conn, $studentId)
 function rc_class_students($conn, $class, $section)
 {
     $students = array();
-    $stmt = mysqli_prepare($conn, "SELECT * FROM `students` WHERE `class` = ? AND `section` = ? ORDER BY `fname` ASC, `lname` ASC");
+    $stmt = mysqli_prepare($conn, "SELECT * FROM `students` WHERE `class` = ? AND `section` = ? AND `school_id` = ? ORDER BY `fname` ASC, `lname` ASC");
     if ($stmt) {
-        mysqli_stmt_bind_param($stmt, "ss", $class, $section);
+        mysqli_stmt_bind_param($stmt, "ssi", $class, $section, b44_school_id());
         mysqli_stmt_execute($stmt);
         $result = mysqli_stmt_get_result($stmt);
         while ($row = mysqli_fetch_assoc($result)) {
@@ -355,11 +355,11 @@ function rc_class_ranking($conn, $class, $section, $sessionYear)
 function rc_days_absent($conn, $studentId, $sessionYear)
 {
     list($start, $end) = rc_session_bounds($sessionYear);
-    $stmt = mysqli_prepare($conn, "SELECT COUNT(*) AS days FROM `attendence` WHERE `student_id` = ? AND `attendence` = '0' AND `date` >= ? AND `date` < ?");
+    $stmt = mysqli_prepare($conn, "SELECT COUNT(*) AS days FROM `attendence` WHERE `student_id` = ? AND `attendence` = '0' AND `school_id` = ? AND `date` >= ? AND `date` < ?");
     if (!$stmt) {
         return 0;
     }
-    mysqli_stmt_bind_param($stmt, "sss", $studentId, $start, $end);
+    mysqli_stmt_bind_param($stmt, "siss", $studentId, b44_school_id(), $start, $end);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
     $row = mysqli_fetch_assoc($result);

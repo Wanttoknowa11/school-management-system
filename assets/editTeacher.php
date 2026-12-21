@@ -32,26 +32,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $gcity = $dataObject["gcity"];
     $gzip = $dataObject["gzip"];
     $relation = $dataObject["relation"];
+    $schoolId = b44_school_id();
 
-    $sql = "SELECT * FROM teachers WHERE id=?";
+    $sql = "SELECT * FROM teachers WHERE id=? AND school_id=?";
     $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "s", $id);
+    mysqli_stmt_bind_param($stmt, "si", $id, $schoolId);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
     
     if(mysqli_num_rows($result) > 0){
-        $query = "UPDATE teachers SET fname=?, lname=?, class=?, section=?, subject=?, gender=?, dob=?, phone=?, email=?, address=?, city=?, zip=?, state=? WHERE id=?";
+        $query = "UPDATE teachers SET fname=?, lname=?, class=?, section=?, subject=?, gender=?, dob=?, phone=?, email=?, address=?, city=?, zip=?, state=? WHERE id=? AND school_id=?";
         $stmt = mysqli_prepare($conn, $query);
-        mysqli_stmt_bind_param($stmt, "ssssssssssssss", $fname, $lname, $_class, $_section, $subject, $gender, $dob, $phone, $email, $address, $city, $zip, $state, $id);
+        mysqli_stmt_bind_param($stmt, "ssssssssssssssi", $fname, $lname, $_class, $_section, $subject, $gender, $dob, $phone, $email, $address, $city, $zip, $state, $id, $schoolId);
       
         $query2 = "UPDATE teacher_guardian SET gname=?, gphone=?, gaddress=?, gcity=?, gzip=?, relation=? WHERE id=?";
         $stmt2 = mysqli_prepare($conn, $query2);
         mysqli_stmt_bind_param($stmt2, "sssssss", $guardian, $gphone, $gaddress, $gcity, $gzip, $relation, $id);
      
 
-        $query3 = "UPDATE users SET email=? WHERE id=?";
+        $query3 = "UPDATE users SET email=? WHERE id=? AND school_id=?";
         $stmt3 = mysqli_prepare($conn, $query3);
-        mysqli_stmt_bind_param($stmt3, "ss", $email, $id);
+        mysqli_stmt_bind_param($stmt3, "ssi", $email, $id, $schoolId);
         
 
         if (mysqli_stmt_execute($stmt) && mysqli_stmt_execute($stmt2) && mysqli_stmt_execute($stmt3)) {
