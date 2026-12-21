@@ -143,6 +143,10 @@
                 <span class="material-icons-sharp">grid_view</span>
                 <h3>Examination</h3>
             </a>
+            <a href="fees.php">
+                <span class="material-icons-sharp">receipt_long</span>
+                <h3>My Fees</h3>
+            </a>
             <a href="workspace.php">
                 <span class="material-icons-sharp">description</span>
                 <h3>Workspace</h3>
@@ -219,7 +223,7 @@
                     ?><br>
                     <b><a href="buspanel.php">Bus Panel</a></b><br><br>
                      <br>
-                    <b><a href="fee-payment.php">Pay-Fee</a></b>
+                    <b><a href="fees.php">My Fees</a></b>
                 </div>
             </div>
         </aside>

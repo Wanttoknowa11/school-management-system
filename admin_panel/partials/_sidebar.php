@@ -27,6 +27,7 @@
         <li><a href="buses.php"><i class='bx bxs-bus'></i>Bus Service</a></li>
         <li><a href="settings.php"><i class='bx bx-cog'></i>Settings</a></li>
         <li><a href="school-profile.php"><i class='bx bx-building-house'></i>School Profile</a></li>
+        <li><a href="fees.php"><i class='bx bx-wallet'></i>Fees</a></li>
     </ul>
     <ul class="side-menu">
         <li>

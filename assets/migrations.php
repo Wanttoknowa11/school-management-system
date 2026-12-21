@@ -101,9 +101,47 @@ if (!function_exists('b44_run_migrations')) {
             },
         ];
 
+        // Fees: one fee per class per term, and one row per payment collected
+        // by hand. Both are created with `school_id` so they never mix schools.
+        $fees = [
+            "CREATE TABLE IF NOT EXISTS `fee_structure` (
+                `s_no` int(11) NOT NULL AUTO_INCREMENT,
+                `school_id` int(11) NOT NULL DEFAULT 1,
+                `class` varchar(20) NOT NULL,
+                `term` varchar(20) NOT NULL,
+                `academic_year` varchar(20) NOT NULL,
+                `amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+                `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`s_no`),
+                UNIQUE KEY `fee_structure_term` (`school_id`, `class`, `term`, `academic_year`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
+
+            "CREATE TABLE IF NOT EXISTS `fee_payments` (
+                `s_no` int(11) NOT NULL AUTO_INCREMENT,
+                `id` varchar(30) NOT NULL,
+                `receipt_no` varchar(20) NOT NULL,
+                `school_id` int(11) NOT NULL DEFAULT 1,
+                `student_id` varchar(40) NOT NULL,
+                `amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+                `currency` varchar(8) NOT NULL DEFAULT 'LRD',
+                `method` varchar(20) NOT NULL DEFAULT 'cash',
+                `term` varchar(20) NOT NULL DEFAULT '',
+                `academic_year` varchar(20) NOT NULL DEFAULT '',
+                `paid_on` date NOT NULL,
+                `note` varchar(255) NOT NULL DEFAULT '',
+                `recorded_by` varchar(40) NOT NULL DEFAULT '',
+                `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`s_no`),
+                UNIQUE KEY `fee_payments_public_id` (`id`),
+                UNIQUE KEY `fee_receipt_no` (`school_id`, `receipt_no`),
+                KEY `fee_payments_student` (`school_id`, `student_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
+        ];
+
         return [
             '2026_12_19_tenancy' => $tenancy,
             '2026_12_20_attendance' => $attendance,
+            '2026_12_21_fees' => $fees,
         ];
     }
 
